@@ -10,7 +10,7 @@ import (
 func hashOrFail(t *testing.T, password string) string {
 	t.Helper()
 
-	hash, err := Hash(password, DefaultParams())
+	hash, err := HashPassword(password, DefaultParams())
 	if err != nil {
 		t.Fatalf("Hash() returned error: %v", err) // kalau ini error hasil testing lainnya pasti erro
 	}
@@ -87,17 +87,17 @@ func TestHash(t *testing.T) {
 	})
 }
 
-func TestVerify(t *testing.T) {
+func TestVerifyPassword(t *testing.T) {
 	t.Run("Correct Password", func(t *testing.T) {
 		pw := "secret"
 		hash := hashOrFail(t, pw)
 
-		ok, err := Verify(pw, hash)
+		ok, err := VerifyPassword(pw, hash)
 		if err != nil {
-			t.Errorf("Verify() returned error: %v", err)
+			t.Errorf("VerifyPassword() returned error: %v", err)
 		}
 		if !ok {
-			t.Errorf("Verify() should return true, got false")
+			t.Errorf("VerifyPassword() should return true, got false")
 		}
 	})
 
@@ -105,24 +105,24 @@ func TestVerify(t *testing.T) {
 		pw := "super-secret"
 		hash := hashOrFail(t, pw)
 
-		ok, err := Verify("not-secret", hash)
+		ok, err := VerifyPassword("not-secret", hash)
 		if err != nil {
-			t.Errorf("Verify() returned error: %v", err)
+			t.Errorf("VerifyPassword() returned error: %v", err)
 		}
 		if ok {
-			t.Errorf("Verify() should return false, got true")
+			t.Errorf("VerifyPassword() should return false, got true")
 		}
 	})
 
 	t.Run("Invalid Hash Format", func(t *testing.T) {
 		badHash := "not a valid hash string"
 
-		ok, err := Verify(badHash, "anything")
+		ok, err := VerifyPassword(badHash, "anything")
 		if err == nil {
-			t.Errorf("Verify() should error for invalid format, got none")
+			t.Errorf("VerifyPassword() should error for invalid format, got none")
 		}
 		if ok {
-			t.Errorf("Verify() should return false for malformed hash input")
+			t.Errorf("VerifyPassword() should return false for malformed hash input")
 		}
 	})
 
@@ -134,12 +134,12 @@ func TestVerify(t *testing.T) {
 		parts[5] = ""
 		badHash := strings.Join(parts, "")
 
-		ok, err := Verify("pw", badHash)
+		ok, err := VerifyPassword("pw", badHash)
 		if err == nil {
-			t.Errorf("Verify() should error for malformed format, got none")
+			t.Errorf("VerifyPassword() should error for malformed format, got none")
 		}
 		if ok {
-			t.Errorf("Verify() should return false for malformed hash input")
+			t.Errorf("VerifyPassword() should return false for malformed hash input")
 		}
 	})
 
@@ -148,12 +148,12 @@ func TestVerify(t *testing.T) {
 		hash := hashOrFail(t, pw)
 		badHash := strings.Replace(hash, "argon2id", "argon2i", 1)
 
-		ok, err := Verify("pw", badHash)
+		ok, err := VerifyPassword("pw", badHash)
 		if err == nil {
-			t.Errorf("Verify() should error for malformed format, got none")
+			t.Errorf("VerifyPassword() should error for malformed format, got none")
 		}
 		if ok {
-			t.Errorf("Verify() should return false for malformed hash input")
+			t.Errorf("VerifyPassword() should return false for malformed hash input")
 		}
 	})
 
@@ -162,12 +162,12 @@ func TestVerify(t *testing.T) {
 		hash := hashOrFail(t, pw)
 		badHash := strings.Replace(hash, "v=19", "v=17", 1)
 
-		ok, err := Verify("pw", badHash)
+		ok, err := VerifyPassword("pw", badHash)
 		if err == nil {
-			t.Errorf("Verify() should error for malformed format, got none")
+			t.Errorf("VerifyPassword() should error for malformed format, got none")
 		}
 		if ok {
-			t.Errorf("Verify() should return false for malformed hash input")
+			t.Errorf("VerifyPassword() should return false for malformed hash input")
 		}
 	})
 
@@ -178,12 +178,12 @@ func TestVerify(t *testing.T) {
 		parts[4] = "1234567890-=" // '-' dan '=' bukan encoding base64 yang valid
 		badHash := strings.Join(parts, "$")
 
-		ok, err := Verify("pw", badHash)
+		ok, err := VerifyPassword("pw", badHash)
 		if err == nil {
-			t.Errorf("Verify() should error for malformed format, got none")
+			t.Errorf("VerifyPassword() should error for malformed format, got none")
 		}
 		if ok {
-			t.Errorf("Verify() should return false for malformed hash input")
+			t.Errorf("VerifyPassword() should return false for malformed hash input")
 		}
 	})
 
@@ -194,12 +194,12 @@ func TestVerify(t *testing.T) {
 		parts[5] = "1234567890-=" // '-' dan '=' bukan encoding base64 yang valid
 		badHash := strings.Join(parts, "$")
 
-		ok, err := Verify("pw", badHash)
+		ok, err := VerifyPassword("pw", badHash)
 		if err == nil {
-			t.Errorf("Verify() should error for malformed format, got none")
+			t.Errorf("VerifyPassword() should error for malformed format, got none")
 		}
 		if ok {
-			t.Errorf("Verify() should return false for malformed hash input")
+			t.Errorf("VerifyPassword() should return false for malformed hash input")
 		}
 	})
 }

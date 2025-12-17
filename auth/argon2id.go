@@ -32,7 +32,7 @@ func DefaultParams() HashParams {
 
 // Generates an Argon2id hash and encodes using RFC 9106.
 // Format: $argon2id$v=VERSION$m=MEMORY,t=ITERATIONS,p=PARALELISM$BASE64(SALT)$BASE64(HASH)
-func Hash(password string, p HashParams) (string, error) {
+func HashPassword(password string, p HashParams) (string, error) {
 
 	// Generate salt
 	salt := make([]byte, p.SaltLength)
@@ -55,7 +55,7 @@ func Hash(password string, p HashParams) (string, error) {
 }
 
 // Verify checks a password against a previously generated hash.
-func Verify(password, encoded string) (bool, error) {
+func VerifyPassword(password, encoded string) (bool, error) {
 	var (
 		algorithm          string
 		version, mem, time uint32
